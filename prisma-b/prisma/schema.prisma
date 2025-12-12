@@ -1,0 +1,67 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  // output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String          @id @default(uuid())
+  age              Int
+  name             String
+  email            String          @unique
+  role             Role            @default(BASIC)
+  // preferences   Json
+  // a user can write many posts and like many posts
+  // since the relations may become ambigous, we name them explicitly
+  writtenPosts     Post[]          @relation("WrittenPosts")
+  favoritePosts    Post[]          @relation("FavoritePosts")
+  userPreference   UserPreference? @relation(fields: [userPreferenceId], references: [id])
+  userPreferenceId String?         @unique
+
+  // both name and age should be unique together
+  @@unique([name, age])
+  // index on email field
+  @@index([email])
+}
+
+model UserPreference {
+  id           String  @id @default(uuid())
+  emailUpdates Boolean @default(false)
+  user         User?
+}
+
+model Post {
+  id             String     @id @default(uuid())
+  title          String
+  averagerRating Float
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  // author has authorId as foreign key
+  author         User       @relation("WrittenPosts", fields: [authorId], references: [id])
+  authorId       String
+  // favoritedBy has favoriteById as foreign key
+  favoritedBy    User?      @relation("FavoritePosts", fields: [favoriteById], references: [id])
+  favoriteById   String
+  catgories      Category[]
+}
+
+model Category {
+  id    String @id @default(uuid())
+  name  String @unique
+  posts Post[]
+}
+
+enum Role {
+  BASIC
+  ADMIN
+}
