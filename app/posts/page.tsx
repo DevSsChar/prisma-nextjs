@@ -4,21 +4,19 @@ import Link from "next/link";
 import { Key, ReactElement, JSXElementConstructor, ReactNode, ReactPortal } from "react";
 
 export default async function posts() {
-  const posts = await prisma.post.findMany({
+  const user = await prisma.user.findUnique({
     where: { 
-      title:{
-         contains: "post"
-      }
-     }, orderBy: {
-      updatedAt: 'desc'
+      email: "john@gmail.com"
+     }, include: {
+      posts: true
      }
   });
   return (
     <div className="flex flex-col items-center mt-70 text-3xl">
-      <h1>Posts({posts.length})</h1>
+      <h1>Posts({user.posts.length})</h1>
 
       <ul className="mt-5 border-t border-b border-black/35 leading-8 py-5 flex flex-col items-center gap-2">
-        {posts.map((post: { id: Key | null | undefined; title: string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<string | number | bigint | boolean | ReactPortal | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | null | undefined> | null | undefined; })=>{
+        {user.posts.map((post: { id: Key | null | undefined; title: string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<string | number | bigint | boolean | ReactPortal | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | null | undefined> | null | undefined; })=>{
           return (
             <Link href={`/posts/${post.slug}`} className="underline items-center" key={post.id}>
               <li>{post.title}</li>

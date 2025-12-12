@@ -9,7 +9,12 @@ export async function createPost(formData: FormData)
         data: {
             title: formData.get("text") as string,
             content: formData.get("text-area") as string,
-            slug: (formData.get("text") as string).toLowerCase().replace(/\s+/g, '-')
+            slug: (formData.get("text") as string).toLowerCase().replace(/\s+/g, '-'),
+            author: {
+                connect: {
+                    email: "john@gmail.com",
+                }
+            }
         }
     })
 
